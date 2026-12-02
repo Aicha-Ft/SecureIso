@@ -1,43 +1,37 @@
+// src/app/index.tsx
 import { useEffect } from "react";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { router } from "expo-router";
-import * as SecureStore from "expo-secure-store";
-
-const ONBOARDING_KEY = "secureiso_onboarding_completed_v1";
+import { useAuth } from "../contexts/AuthContext";
+import { useTheme } from "../constants/theme";
 
 export default function IndexScreen() {
+  const { user, loading } = useAuth();
+  const { colors } = useTheme();
+
   useEffect(() => {
-    const verifierIntroduction = async () => {
-      try {
-        const completed =
-          await SecureStore.getItemAsync(ONBOARDING_KEY);
+    if (loading) return;
 
-        if (completed === "true") {
-          router.replace("/(auth)/login");
-        } else {
-          router.replace("/onboarding");
-        }
-      } catch (error) {
-        console.error("Erreur de vérification :", error);
-        router.replace("/onboarding");
-      }
-    };
+    // 1. Si connecté → redirige selon le rôle
+    if (user) {
+      if (user.role === "company") router.replace("/(company)");
+      else if (user.role === "evaluator") router.replace("/(evaluator)");
+      else router.replace("/(admin)/(tabs)");
+      return;
+    }
 
-    verifierIntroduction();
-  }, []);
+    // 2. Sinon → TOUJOURS l'écran d'accueil public
+    // C'est welcome.tsx qui gérera le reste (login/signup)
+    router.replace("/welcome");
+  }, [user, loading]);
 
   return (
-    <View style={styles.container}>
-      <ActivityIndicator size="large" color="#4056A1" />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <ActivityIndicator size="large" color={colors.primary} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F7F2",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  container: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
