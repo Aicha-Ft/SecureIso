@@ -41,3 +41,23 @@ example
 # generated native folders
 /ios
 /android
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Base de données locale
+*.db
+*.sqlite3
+
+# Storage
+backend/storage/*
+!backend/storage/.gitkeep
